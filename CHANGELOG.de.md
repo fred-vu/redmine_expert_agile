@@ -11,6 +11,14 @@ Release-Workflow die Release-Notes. Diese Datei ist die deutsche Spiegelung.
 
 ## [Unreleased]
 
+### Behoben
+
+- **Neue Tickets auf dem Board.** Ist *Tickets direkt auf dem Board anlegen* aktiviert, verlinkt
+  das Projektboard auf das Redmine-Formular für neue Tickets, sofern der Benutzer für mindestens
+  einen Tracker Tickets anlegen darf. Die Rücksprungadresse enthält die aktuellen Boardfilter.
+  Beigetragen von [@fred-vu](https://github.com/fred-vu).
+  ([#106](https://github.com/expertZentrale/redmine_expert_agile/issues/106))
+
 ## [0.15.1] - 2026-12-21
 
 ### Behoben

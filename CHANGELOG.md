@@ -11,6 +11,14 @@ notes from the section matching the pushed tag.
 
 ## [Unreleased]
 
+### Fixed
+
+- **New issues from the board.** With *Allow creating issues on the board* enabled, the project
+  board now links to Redmine's new issue form for users who can add issues with at least one
+  tracker. The link carries the current board filters in the return URL.
+  Contributed by [@fred-vu](https://github.com/fred-vu).
+  ([#106](https://github.com/expertZentrale/redmine_expert_agile/issues/106))
+
 ## [0.15.1] - 2026-12-21
 
 ### Fixed

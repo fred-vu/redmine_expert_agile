@@ -34,6 +34,62 @@ class ExpertAgileBoardsControllerTest < Redmine::ControllerTest
     assert_select 'div.ea-card'
   end
 
+  def test_the_project_board_offers_a_new_issue_with_a_return_to_the_filtered_board
+    with_agile_settings('allow_create_card' => '1') do
+      get :index, :params => { :project_id => @project.id, :set_filter => '1' }
+    end
+
+    assert_response :success
+    assert_select '.contextual a.ea-new-issue', 1
+    link = css_select('.contextual a.ea-new-issue').first
+    assert_includes link.text, l(:label_issue_new)
+    target = URI.parse(link['href'])
+    assert_equal "/projects/#{@project.identifier}/issues/new", target.path
+    back_url = Rack::Utils.parse_nested_query(target.query)['back_url']
+    assert_equal css_select('form#ea-board-form input[name=back_url]').first['value'], back_url
+    assert_includes back_url, 'set_filter=1'
+  end
+
+  def test_the_board_hides_the_new_issue_link_when_creation_is_disabled
+    with_agile_settings('allow_create_card' => '0') do
+      get :index, :params => { :project_id => @project.id }
+    end
+
+    assert_response :success
+    assert_select 'a.ea-new-issue', false
+  end
+
+  def test_the_board_hides_the_new_issue_link_without_add_issues_permission
+    @role.remove_permission!(:add_issues)
+    with_agile_settings('allow_create_card' => '1') do
+      get :index, :params => { :project_id => @project.id }
+    end
+
+    assert_response :success
+    assert_select 'a.ea-new-issue', false
+  end
+
+  def test_the_board_hides_the_new_issue_link_without_an_allowed_tracker
+    @role.permissions_all_trackers = { 'add_issues' => '0' }
+    @role.permissions_tracker_ids = { 'add_issues' => [] }
+    @role.save!
+    with_agile_settings('allow_create_card' => '1') do
+      get :index, :params => { :project_id => @project.id }
+    end
+
+    assert_response :success
+    assert_select 'a.ea-new-issue', false
+  end
+
+  def test_the_global_board_has_no_project_to_create_an_issue_in
+    with_agile_settings('allow_create_card' => '1') do
+      get :index
+    end
+
+    assert_response :success
+    assert_select 'a.ea-new-issue', false
+  end
+
   def test_index_without_a_project_renders_the_global_board
     get :index
 

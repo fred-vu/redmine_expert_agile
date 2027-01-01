@@ -3,6 +3,16 @@
     renders. Everything the board script needs is in the JSON island below,
     which keeps the page working under a `script-src 'self'` policy. %>
 
+<% board_url = url_for(:params => request.query_parameters) %>
+<% if expert_agile_can_create_issue?(@project) %>
+  <div class="contextual">
+    <% label = l(:label_issue_new) %>
+    <%= link_to (respond_to?(:sprite_icon) ? sprite_icon('add', label) : label),
+                new_project_issue_path(@project, :back_url => board_url),
+                :class => 'icon icon-add ea-new-issue' %>
+  </div>
+<% end %>
+
 <h2><%= @query.new_record? ? l(:label_expert_agile_board) : @query.name %><% if (sprint = @query.board_sprint) %>: <%= sprint.name %><% end %></h2>
 
 <%= form_tag(board_path_for(@project), :method => :get, :id => 'ea_query_form') do %>
@@ -22,7 +32,7 @@
     Nothing submits this form; it only holds those fields. %>
 <% context_menu %>
 <%= content_tag(:form, :id => 'ea-board-form', :data => { :cm_url => issues_context_menu_path }) do %>
-<%= hidden_field_tag 'back_url', url_for(:params => request.query_parameters), :id => nil %>
+<%= hidden_field_tag 'back_url', board_url, :id => nil %>
 <div id="ea-board"
      class="ea-board"
      data-ea-board="1">

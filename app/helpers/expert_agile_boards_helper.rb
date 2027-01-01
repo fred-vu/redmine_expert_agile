@@ -301,6 +301,12 @@ module ExpertAgileBoardsHelper
     project ? project_expert_agile_board_path(project) : expert_agile_board_path
   end
 
+  def expert_agile_can_create_issue?(project)
+    project && RedmineExpertAgile.allow_create_card? &&
+      User.current.allowed_to?(:add_issues, project) &&
+      Issue.allowed_target_trackers(project, User.current).any?
+  end
+
   # Carry the board on screen, including unsaved tweaks. A saved board keeps
   # its id so these settings override it for one request without updating it.
   def expert_agile_board_state_params(query)
